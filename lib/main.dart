@@ -1,0 +1,68 @@
+import 'package:flutter/material.dart';
+import 'screens/dashboard_screen.dart';
+import 'screens/academic_screen.dart';
+import 'screens/events_screen.dart';
+
+void main() {
+  runApp(const UniFlowApp());
+}
+
+class UniFlowApp extends StatelessWidget {
+  const UniFlowApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      title: 'UniFlow',
+      theme: ThemeData(
+        useMaterial3: true,
+        colorScheme: ColorScheme.fromSeed(seedColor: Colors.indigo),
+      ),
+      home: const MainNavigationShell(),
+    );
+  }
+}
+
+class MainNavigationShell extends StatefulWidget {
+  const MainNavigationShell({super.key});
+
+  @override
+  State<MainNavigationShell> createState() => _MainNavigationShellState();
+}
+
+class _MainNavigationShellState extends State<MainNavigationShell> {
+  int _selectedIndex = 0;
+
+  final List<Widget> _pages = [
+    const DashboardScreen(),
+    const AcademicScreen(),
+    const EventsScreen(),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 300),
+        child: _pages[_selectedIndex],
+      ),
+      bottomNavigationBar: BottomNavigationBar(
+        currentIndex: _selectedIndex,
+        onTap: (index) {
+          setState(() {
+            _selectedIndex = index;
+          });
+        },
+        items: const [
+          BottomNavigationBarItem(icon: Icon(Icons.dashboard), label: 'Özet'),
+          BottomNavigationBarItem(icon: Icon(Icons.school), label: 'Akademik'),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.event),
+            label: 'Etkinlikler',
+          ),
+        ],
+      ),
+    );
+  }
+}
