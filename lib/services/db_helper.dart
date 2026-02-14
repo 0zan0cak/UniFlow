@@ -36,7 +36,8 @@ class DBHelper {
             final_weight REAL,
             quiz_weight REAL,
             homework_weight REAL,
-            target_grade REAL
+            target_grade REAL,
+            color_value INTEGER
             )
           ''');
         await db.execute('''
@@ -79,12 +80,14 @@ class DBHelper {
   }
 
   // Tarihçeli devamsızlık ekleme
-  Future<void> addAttendanceLog(int courseId) async {
+  Future<void> addAttendanceLog(int courseId, {String? customDate}) async {
     var dbClient = await db;
-    String now = DateTime.now().toString().split(' ')[0]; // Sadece YYYY-MM-DD
+    String finalDate =
+        customDate ??
+        DateTime.now().toString().split(' ')[0]; // Sadece YYYY-MM-DD
     await dbClient.insert('attendance_logs', {
       'course_id': courseId,
-      'absent_date': now,
+      'absent_date': finalDate,
     });
   }
 
@@ -109,7 +112,7 @@ class DBHelper {
     // SQL JOIN kullanarak dersin adını da alıyoruz
     final List<Map<String, dynamic>> maps = await dbClient.rawQuery(
       '''
-    SELECT s.*, c.name 
+    SELECT s.*, c.name , c.color_value
     FROM schedule s
     JOIN courses c ON s.course_id = c.id
     WHERE s.day_index = ?

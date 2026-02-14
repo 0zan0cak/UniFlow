@@ -19,6 +19,17 @@ class UniFlowApp extends StatelessWidget {
         useMaterial3: true,
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.indigo),
       ),
+      darkTheme: ThemeData(
+        useMaterial3: true,
+        brightness: Brightness.dark,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: Colors.indigo,
+          brightness: Brightness.dark,
+        ),
+        scaffoldBackgroundColor: const Color(0xFF121212),
+        cardTheme: const CardThemeData(color: Color(0xFF1E1E1E)),
+      ),
+      themeMode: ThemeMode.system,
       home: const MainNavigationShell(),
     );
   }

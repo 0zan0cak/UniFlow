@@ -5,6 +5,7 @@ class ScheduleItem {
   String startTime;
   String endTime;
   String? courseName;
+  int? colorValue;
 
   ScheduleItem({
     this.id,
@@ -13,6 +14,7 @@ class ScheduleItem {
     required this.startTime,
     required this.endTime,
     this.courseName,
+    this.colorValue,
   });
 
   Map<String, dynamic> toMap() {
@@ -33,6 +35,7 @@ class ScheduleItem {
       startTime: map['start_time'],
       endTime: map['end_time'],
       courseName: cName ?? map['name'],
+      colorValue: map['color_value'],
     );
   }
 }

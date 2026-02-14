@@ -15,6 +15,7 @@ class Course {
   double homeworkWeight;
 
   double? targetGrade;
+  int colorValue;
 
   Course({
     this.id,
@@ -30,6 +31,7 @@ class Course {
     this.quizWeight = 0.3,
     this.homeworkWeight = 0,
     this.targetGrade,
+    this.colorValue = 0xFF448AFF,
   });
 
   Map<String, dynamic> toMap() {
@@ -47,6 +49,7 @@ class Course {
       'quiz_weight': quizWeight,
       'homework_weight': homeworkWeight,
       'target_grade': targetGrade,
+      'color_value': colorValue,
     };
   }
 
@@ -65,6 +68,7 @@ class Course {
       quizWeight: map['quiz_weight'] ?? .3,
       homeworkWeight: map['homework_weight'] ?? 0.0,
       targetGrade: map['target_grade'],
+      colorValue: map['color_value'] ?? 0xFF448AFF,
     );
   }
 }

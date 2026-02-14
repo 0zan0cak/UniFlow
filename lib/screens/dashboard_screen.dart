@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:uniflow/models/schedule_item.dart';
 import '../models/course.dart';
 import '../services/db_helper.dart';
+import '../screens/weekly_schedule_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -33,10 +34,48 @@ class _DashboardScreenState extends State<DashboardScreen> {
     });
   }
 
+  List<ScheduleItem> _groupBlocks(List<ScheduleItem> items) {
+    if (items.isEmpty) return [];
+
+    // 1. Önce saatlere göre sıralama
+    items.sort((a, b) => a.startTime.compareTo(b.startTime));
+
+    List<ScheduleItem> grouped = [];
+    ScheduleItem currentBlock = items[0];
+
+    for (int i = 1; i < items.length; i++) {
+      ScheduleItem nextItem = items[i];
+
+      // 2. Eğer aynı ders ise ve aralarında çok az fark varsa (Blok ders)
+      // Burada basitlik için aynı ders olanları o gün için tek aralıkta birleştiriyoruz
+      if (nextItem.courseId == currentBlock.courseId) {
+        currentBlock.endTime = nextItem.endTime;
+      } else {
+        grouped.add(currentBlock);
+        currentBlock = nextItem;
+      }
+    }
+    grouped.add(currentBlock);
+    return grouped;
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text("UniFlow Özet")),
+      appBar: AppBar(
+        title: const Text("UniFlow Dashboard"),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.calendar_view_week),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => const WeeklyScheduleScreen(),
+              ),
+            ),
+          ),
+        ],
+      ),
       body: RefreshIndicator(
         // Aşağı çekince sayfayı yeniler
         onRefresh: _refreshData,
@@ -200,54 +239,53 @@ class _DashboardScreenState extends State<DashboardScreen> {
       ), // DBHelper'daki JOIN'li metod
       builder: (context, snapshot) {
         if (!snapshot.hasData || snapshot.data!.isEmpty) {
-          return const Card(
-            child: ListTile(
-              leading: Icon(Icons.celebration, color: Colors.green),
-              title: Text("Bugün dersin yok!"),
-              subtitle: Text("Dinlenmek için harika bir gün."),
-            ),
-          );
+          return _buildEmptyState();
         }
 
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              "Bugünkü Programın",
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 10),
-            ListView.builder(
-              shrinkWrap: true, // Column içinde düzgün çalışması için
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: snapshot.data!.length,
-              itemBuilder: (context, index) {
-                final item = snapshot.data![index];
-                return Card(
-                  elevation: 2,
-                  margin: const EdgeInsets.only(bottom: 10),
-                  child: ListTile(
-                    leading: Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        color: Colors.indigo.shade100,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: const Icon(Icons.school, color: Colors.indigo),
-                    ),
-                    title: Text(
-                      item.courseName ?? "Bilinmeyen Ders",
-                      style: const TextStyle(fontWeight: FontWeight.bold),
-                    ),
-                    subtitle: Text("${item.startTime} - ${item.endTime}"),
-                    trailing: const Icon(Icons.arrow_forward_ios, size: 14),
+        final groupedItems = _groupBlocks(snapshot.data!);
+
+        return ListView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: groupedItems.length,
+          itemBuilder: (context, index) {
+            final item = groupedItems[index];
+            return Card(
+              color: Color(
+                item.colorValue ?? 0xFFFFFFFF,
+              ).withOpacity(0.9), // Dersin rengi!
+              margin: const EdgeInsets.only(bottom: 12),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: ListTile(
+                leading: const Icon(Icons.class_, color: Colors.white),
+                title: Text(
+                  item.courseName ?? "Ders",
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
                   ),
-                );
-              },
-            ),
-          ],
+                ),
+                subtitle: Text(
+                  "${item.startTime} - ${item.endTime}",
+                  style: const TextStyle(color: Colors.white70),
+                ),
+              ),
+            );
+          },
         );
       },
+    );
+  }
+
+  Card _buildEmptyState() {
+    return const Card(
+      child: ListTile(
+        leading: Icon(Icons.celebration, color: Colors.green),
+        title: Text("Bugün dersin yok!"),
+        subtitle: Text("Dinlenmek için harika bir gün."),
+      ),
     );
   }
 }
