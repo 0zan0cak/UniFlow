@@ -2,6 +2,8 @@ import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
 import 'package:uniflow/models/schedule_item.dart';
 import '../models/course.dart';
+import '../models/task_group.dart';
+import '../models/task_item.dart';
 
 class DBHelper {
   static final DBHelper _instance = DBHelper._internal();
@@ -21,6 +23,9 @@ class DBHelper {
     return await openDatabase(
       path,
       version: 1,
+      onConfigure: (db) async {
+        await db.execute('PRAGMA foreign_keys = ON');
+      },
       onCreate: (db, version) async {
         await db.execute('''
           CREATE TABLE courses (
@@ -56,6 +61,29 @@ class DBHelper {
             course_id INTEGER,
             absent_date TEXT,
             FOREIGN KEY (course_id) REFERENCES courses (id) ON DELETE CASCADE
+          )
+        ''');
+
+        await db.execute('''
+          CREATE TABLE task_groups (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            course_id INTEGER,
+            title TEXT,
+            target_count INTEGER,
+            FOREIGN KEY (course_id) REFERENCES courses (id) ON DELETE CASCADE
+          )
+        ''');
+
+        await db.execute('''
+          CREATE TABLE task_items (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            group_id INTEGER,
+            title TEXT,
+            task_date TEXT,
+            is_completed INTEGER DEFAULT 0,
+            score REAL,
+            notes TEXT,
+            FOREIGN KEY (group_id) REFERENCES task_groups (id) ON DELETE CASCADE
           )
         ''');
       },
@@ -148,5 +176,81 @@ class DBHelper {
   Future<int> deleteCourse(int id) async {
     var dbClient = await db;
     return await dbClient.delete('courses', where: 'id = ?', whereArgs: [id]);
+  }
+
+  //--------------Tasks---------
+  // Görev Gruplarını Çek (Örn: OOP dersine ait tüm grupları getir)
+  Future<List<TaskGroup>> getTaskGroups(int courseId) async {
+    final dbClient = await db;
+    final List<Map<String, dynamic>> maps = await dbClient.query(
+      'task_groups',
+      where: 'course_id = ?',
+      whereArgs: [courseId],
+    );
+    return maps.map((m) => TaskGroup.fromMap(m)).toList();
+  }
+
+  // Grubun içindeki maddeleri çek (Örn: 'Quizler' grubundaki 10 quizi getir)
+  Future<List<TaskItem>> getTaskItems(int groupId) async {
+    final dbClient = await db;
+    final List<Map<String, dynamic>> maps = await dbClient.query(
+      'task_items',
+      where: 'group_id = ?',
+      whereArgs: [groupId],
+    );
+    return maps.map((m) => TaskItem.fromMap(m)).toList();
+  }
+
+  // Bir görevi tamamlandı/tamamlanmadı olarak güncelle (Toggle)
+  Future<void> updateTaskStatus(int taskId, bool status) async {
+    final dbClient = await db;
+    await dbClient.update(
+      'task_items',
+      {'is_completed': status ? 1 : 0},
+      where: 'id = ?',
+      whereArgs: [taskId],
+    );
+  }
+
+  Future<void> updateTaskItem(TaskItem item) async {
+    final dbClient = await db;
+    await dbClient.update(
+      'task_items',
+      item.toMap(),
+      where: 'id = ?',
+      whereArgs: [item.id],
+    );
+  }
+
+  // --- Yeni Görev Grubu Ekle (Insert) ---
+  Future<int> insertTaskGroup(TaskGroup group) async {
+    final dbClient = await db;
+    return await dbClient.insert('task_groups', group.toMap());
+  }
+
+  // --- Yeni Görev Maddesi Ekle (Insert) ---
+  Future<int> insertTaskItem(TaskItem item) async {
+    final dbClient = await db;
+    return await dbClient.insert('task_items', item.toMap());
+  }
+
+  Future<int> deleteTaskGroup(int groupId) async {
+    var dbClient = await db;
+    return await dbClient.delete(
+      'task_groups',
+      where: 'id = ?',
+      whereArgs: [groupId],
+    );
+  }
+
+  Future<List<Map<String, dynamic>>> getAllTasksWithCourseNames() async {
+    final dbClient = await db;
+    return await dbClient.rawQuery('''
+    SELECT ti.*, tg.title as group_title, c.name as course_name, c.color_value
+    FROM task_items ti
+    JOIN task_groups tg ON ti.group_id = tg.id
+    JOIN courses c ON tg.course_id = c.id
+    ORDER BY ti.is_completed ASC
+  ''');
   }
 }

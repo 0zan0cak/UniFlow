@@ -2,6 +2,13 @@ import 'package:flutter/material.dart';
 import '../models/course.dart';
 import '../models/schedule_item.dart';
 import '../services/db_helper.dart';
+import '../widgets/grade_input_section.dart';
+import '../widgets/gpa_calculator_card.dart';
+import '../widgets/schedule_section.dart';
+import '../widgets/attendance_history_card.dart';
+import '../models/task_group.dart';
+import '../models/task_item.dart';
+import '../widgets/task_manager_section.dart';
 
 class CourseDetailScreen extends StatefulWidget {
   final Course course;
@@ -12,8 +19,10 @@ class CourseDetailScreen extends StatefulWidget {
 }
 
 class _CourseDetailScreenState extends State<CourseDetailScreen> {
-  final _dbHelper = DBHelper();
+  List<TaskGroup> _taskGroups = [];
+  Map<int, List<TaskItem>> _groupItems = {};
 
+  final _dbHelper = DBHelper();
   late TextEditingController _vizeCtrl,
       _finalCtrl,
       _quizCtrl,
@@ -40,11 +49,97 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
     );
 
     void refresh() => setState(() {});
-    _vizeCtrl.addListener(refresh);
-    _finalCtrl.addListener(refresh);
-    _quizCtrl.addListener(refresh);
-    _hwCtrl.addListener(refresh);
-    _targetGradeCtrl.addListener(refresh);
+    [
+      _vizeCtrl,
+      _finalCtrl,
+      _quizCtrl,
+      _hwCtrl,
+      _targetGradeCtrl,
+    ].forEach((c) => c.addListener(refresh));
+
+    _loadTaskData();
+  }
+
+  Future<void> _loadTaskData() async {
+    final groups = await _dbHelper.getTaskGroups(widget.course.id!);
+    Map<int, List<TaskItem>> itemsMap = {};
+
+    for (var group in groups) {
+      final items = await _dbHelper.getTaskItems(group.id!);
+      itemsMap[group.id!] = items;
+    }
+
+    setState(() {
+      _taskGroups = groups;
+      _groupItems = itemsMap;
+    });
+  }
+
+  void _showAddTaskGroupDialog() {
+    final titleCtrl = TextEditingController();
+    final countCtrl = TextEditingController(text: "5");
+
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text("Yeni Takip Grubu"),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: titleCtrl,
+              decoration: const InputDecoration(
+                labelText: "Başlık (Örn: Quizler)",
+              ),
+            ),
+            TextField(
+              controller: countCtrl,
+              decoration: const InputDecoration(labelText: "Hedef Sayı"),
+              keyboardType: TextInputType.number,
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text("İptal"),
+          ),
+          ElevatedButton(
+            onPressed: () async {
+              int count = int.tryParse(countCtrl.text) ?? 5;
+              // 1. Grubu oluştur
+              int groupId = await _dbHelper.insertTaskGroup(
+                TaskGroup(
+                  courseId: widget.course.id!,
+                  title: titleCtrl.text,
+                  targetCount: count,
+                ),
+              );
+
+              // 2. Hedef sayı kadar boş madde oluştur (Otomasyon)
+              for (int i = 1; i <= count; i++) {
+                await _dbHelper.insertTaskItem(
+                  TaskItem(
+                    groupId: groupId,
+                    title: "${titleCtrl.text} $i",
+                    taskDate: "",
+                  ),
+                );
+              }
+
+              _loadTaskData();
+              Navigator.pop(context);
+            },
+            child: const Text("Oluştur"),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _toggleTask(TaskItem item, bool status) async {
+    await _dbHelper.updateTaskStatus(item.id!, status);
+    _loadTaskData(); // İlerlemeyi (Progress Bar) güncellemek için veriyi tekrar yükle
   }
 
   Future<void> _saveAllData() async {
@@ -53,13 +148,11 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
     widget.course.quizGrade = double.tryParse(_quizCtrl.text);
     widget.course.homeworkGrade = double.tryParse(_hwCtrl.text);
     widget.course.targetGrade = double.tryParse(_targetGradeCtrl.text) ?? 50.0;
-
     await _dbHelper.updateCourse(widget.course);
-    if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Tüm notlar ve hedef kaydedildi! ✅")),
-      );
-    }
+    if (mounted)
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text("Kaydedildi! ✅")));
   }
 
   void _showAddScheduleDialog() {
@@ -71,7 +164,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          title: const Text("Ders Saati Aralığı Seç"),
+          title: const Text("Ders Saati Seç"),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -124,19 +217,67 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
                   endTime:
                       "${endTime.hour.toString().padLeft(2, '0')}:${endTime.minute.toString().padLeft(2, '0')}",
                 );
-                print(
-                  "Veritabanına ekleniyor: ${newItem.startTime} - Ders ID: ${newItem.courseId}",
-                );
-
-                int result = await _dbHelper.insertSchedule(newItem);
-                print("Veritabanı ID: $result");
+                await _dbHelper.insertSchedule(newItem);
                 Navigator.pop(context);
-                setState(() {}); // Bu sayede FutureBuilder tetiklenir
+                setState(() {});
               },
-              child: const Text("Programa Ekle"),
+              child: const Text("Ekle"),
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  void _showEditTaskDialog(TaskItem item) {
+    final scoreCtrl = TextEditingController(text: item.score?.toString() ?? "");
+    final notesCtrl = TextEditingController(text: item.notes ?? "");
+
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text("${item.title} Düzenle"),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: scoreCtrl,
+              decoration: const InputDecoration(
+                labelText: "Aldığın Not (0-100)",
+                prefixIcon: Icon(Icons.grade),
+              ),
+              keyboardType: TextInputType.number,
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              controller: notesCtrl,
+              decoration: const InputDecoration(
+                labelText: "Notlar/Detaylar",
+                prefixIcon: Icon(Icons.note_add),
+              ),
+              maxLines: 3,
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text("İptal"),
+          ),
+          ElevatedButton(
+            onPressed: () async {
+              item.score = double.tryParse(scoreCtrl.text);
+              item.notes = notesCtrl.text;
+
+              // Veritabanında güncelle
+              await _dbHelper.updateTaskItem(item);
+
+              _loadTaskData(); // UI'ı tazele
+              Navigator.pop(context);
+            },
+            child: const Text("Güncelle"),
+          ),
+        ],
       ),
     );
   }
@@ -154,221 +295,42 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [
-            _buildGradeInputs(),
-            const SizedBox(height: 20),
-            _buildCalculatorCard(),
-            const SizedBox(height: 20),
-            _buildScheduleSection(), // Saatlerin listelendiği yer
-            const SizedBox(height: 20),
-            _buildAttendanceLogs(), // İŞTE BURASI: Logları ekrana ekledik!
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildGradeInputs() {
-    return Card(
-      elevation: 4,
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          children: [
-            TextField(
-              controller: _targetGradeCtrl,
-              decoration: const InputDecoration(
-                labelText: "Hedef Geçme Notu",
-                prefixIcon: Icon(Icons.flag),
-              ),
-              keyboardType: TextInputType.number,
+            GradeInputSection(
+              targetCtrl: _targetGradeCtrl,
+              vizeCtrl: _vizeCtrl,
+              quizCtrl: _quizCtrl,
+              hwCtrl: _hwCtrl,
+              finalCtrl: _finalCtrl,
             ),
-            const SizedBox(height: 10),
-            Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _vizeCtrl,
-                    decoration: const InputDecoration(labelText: "Vize"),
-                    keyboardType: TextInputType.number,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: TextField(
-                    controller: _quizCtrl,
-                    decoration: const InputDecoration(labelText: "Quiz"),
-                    keyboardType: TextInputType.number,
-                  ),
-                ),
-              ],
+            const SizedBox(height: 20),
+            GPACalculatorCard(
+              course: widget.course,
+              targetCtrl: _targetGradeCtrl,
+              vizeCtrl: _vizeCtrl,
+              quizCtrl: _quizCtrl,
+              hwCtrl: _hwCtrl,
+              finalCtrl: _finalCtrl,
             ),
-            Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _hwCtrl,
-                    decoration: const InputDecoration(labelText: "Homework"),
-                    keyboardType: TextInputType.number,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: TextField(
-                    controller: _finalCtrl,
-                    decoration: const InputDecoration(labelText: "Final"),
-                    keyboardType: TextInputType.number,
-                  ),
-                ),
-              ],
+            const SizedBox(height: 20),
+            ScheduleSection(
+              courseId: widget.course.id!,
+              onRefresh: () => setState(() {}),
+              onAdd: _showAddScheduleDialog,
+            ),
+            const SizedBox(height: 20),
+            AttendanceHistoryCard(courseId: widget.course.id!),
+            const SizedBox(height: 24),
+            TaskManagerSection(
+              groups: _taskGroups,
+              groupItems: _groupItems,
+              courseColor: Color(widget.course.colorValue),
+              onTaskToggle: _toggleTask,
+              onAddGroup: _showAddTaskGroupDialog,
+              onTaskEdit: _showEditTaskDialog,
             ),
           ],
         ),
       ),
     );
-  }
-
-  Widget _buildCalculatorCard() {
-    double target = double.tryParse(_targetGradeCtrl.text) ?? 50.0;
-    double vize = double.tryParse(_vizeCtrl.text) ?? 0;
-    double quiz = double.tryParse(_quizCtrl.text) ?? 0;
-    double hw = double.tryParse(_hwCtrl.text) ?? 0;
-    double finalGrade = double.tryParse(_finalCtrl.text) ?? 0;
-
-    double currentScore =
-        (vize * widget.course.midtermWeight) +
-        (quiz * widget.course.quizWeight) +
-        (hw * widget.course.homeworkWeight);
-
-    double needed = (target - currentScore) / widget.course.finalWeight;
-    double guncelOrtalama =
-        currentScore + (finalGrade * widget.course.finalWeight);
-
-    return Container(
-      padding: const EdgeInsets.all(20),
-      width: double.infinity,
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [Colors.indigo.shade800, Colors.indigo.shade500],
-        ),
-        borderRadius: BorderRadius.circular(15),
-      ),
-      child: Column(
-        children: [
-          Text(
-            "Güncel Ortalama: ${guncelOrtalama.toStringAsFixed(2)}",
-            style: const TextStyle(
-              color: Colors.greenAccent,
-              fontWeight: FontWeight.bold,
-              fontSize: 16,
-            ),
-          ),
-          const SizedBox(height: 5),
-          Text(
-            needed <= 0
-                ? "ŞİMDİDEN GEÇTİN! 🎉"
-                : "Finalde Gereken: ${needed.toStringAsFixed(1)}",
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildScheduleSection() {
-    return FutureBuilder<List<ScheduleItem>>(
-      future: _dbHelper.getScheduleForCourse(widget.course.id!),
-      builder: (context, snapshot) {
-        if (!snapshot.hasData || snapshot.data!.isEmpty) {
-          return Column(
-            children: [
-              const Text("Program henüz eklenmedi."),
-              ElevatedButton.icon(
-                onPressed: _showAddScheduleDialog,
-                icon: const Icon(Icons.add),
-                label: const Text("Saat Ekle"),
-              ),
-            ],
-          );
-        }
-        return Card(
-          child: Column(
-            children: [
-              const Padding(
-                padding: EdgeInsets.all(8.0),
-                child: Text(
-                  "Ders Saatleri",
-                  style: TextStyle(fontWeight: FontWeight.bold),
-                ),
-              ),
-              ...snapshot.data!.map(
-                (item) => ListTile(
-                  leading: const Icon(Icons.access_time, color: Colors.indigo),
-                  title: Text(
-                    "${_getDayName(item.dayIndex)}: ${item.startTime} - ${item.endTime}",
-                  ),
-                  trailing: IconButton(
-                    icon: const Icon(Icons.delete, color: Colors.red),
-                    onPressed: () async {
-                      await _dbHelper.deleteSchedule(item.id!);
-                      setState(() {});
-                    },
-                  ),
-                ),
-              ),
-              TextButton(
-                onPressed: _showAddScheduleDialog,
-                child: const Text("+ Başka Saat Ekle"),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _buildAttendanceLogs() {
-    return FutureBuilder<List<String>>(
-      future: _dbHelper.getAttendanceLogs(widget.course.id!),
-      builder: (context, snapshot) {
-        if (!snapshot.hasData || snapshot.data!.isEmpty)
-          return const SizedBox();
-        return Card(
-          child: ExpansionTile(
-            leading: const Icon(Icons.history, color: Colors.orange),
-            title: const Text("Devamsızlık Geçmişi"),
-            subtitle: Text("Toplam ${snapshot.data!.length} kayıt"),
-            children: snapshot.data!.reversed
-                .map(
-                  (tarih) => ListTile(
-                    leading: const Icon(
-                      Icons.calendar_month,
-                      color: Colors.redAccent,
-                    ),
-                    title: Text(tarih),
-                  ),
-                )
-                .toList(),
-          ),
-        );
-      },
-    );
-  }
-
-  String _getDayName(int index) {
-    const days = [
-      "",
-      "Pazartesi",
-      "Salı",
-      "Çarşamba",
-      "Perşembe",
-      "Cuma",
-      "Cumartesi",
-      "Pazar",
-    ];
-    return days[index];
   }
 }

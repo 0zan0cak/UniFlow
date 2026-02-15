@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:uniflow/models/schedule_item.dart';
+import '../models/schedule_item.dart';
+import '../screens/events_screen.dart';
 import '../models/course.dart';
 import '../services/db_helper.dart';
 import '../screens/weekly_schedule_screen.dart';
@@ -97,12 +98,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 const SizedBox(height: 10),
                 _buildTodaysSchedule(),
                 const SizedBox(height: 25),
-                _buildQuickActionCard(
-                  "Etkinlik Durumu",
-                  "GTU 110: 2/6 tamamlandı",
-                  Icons.event_available,
-                  Colors.orange,
-                ),
+                _buildTaskSummaryCard(),
               ],
             ),
           ),
@@ -143,6 +139,26 @@ class _DashboardScreenState extends State<DashboardScreen> {
             style: const TextStyle(color: Colors.white70),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildTaskSummaryCard() {
+    return Card(
+      elevation: 4,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+      child: ListTile(
+        leading: const Icon(Icons.pending_actions, color: Colors.orange),
+        title: const Text("Bekleyen Görevler"),
+        subtitle: const Text("Tüm derslerdeki quiz ve ödevlerini gör"),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () {
+          // Burası seni Placeholder olan Etkinlik Sayfasına (EventsScreen) atacak
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (context) => const EventsScreen()),
+          );
+        },
       ),
     );
   }
