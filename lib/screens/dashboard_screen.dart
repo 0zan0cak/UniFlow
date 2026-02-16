@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../models/schedule_item.dart';
 import '../screens/events_screen.dart';
 import '../models/course.dart';
@@ -60,46 +61,70 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return grouped;
   }
 
+  DateTime? currentBackPressTime;
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text("UniFlow Dashboard"),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.calendar_view_week),
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => const WeeklyScheduleScreen(),
+    return PopScope(
+      canPop: false,
+      onPopInvoked: (didPop) async {
+        if (didPop) return;
+
+        final now = DateTime.now();
+        // Eğer son 2 saniyede basılmadıysa uyarı ver
+        if (currentBackPressTime == null ||
+            now.difference(currentBackPressTime!) >
+                const Duration(seconds: 2)) {
+          currentBackPressTime = now;
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text("Çıkmak için tekrar basın"),
+              duration: Duration(seconds: 2),
+            ),
+          );
+        } else {
+          // 2 saniye içinde tekrar basıldıysa uygulamayı kapat
+          SystemNavigator.pop();
+        }
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text("UniFlow Dashboard"),
+          actions: [
+            IconButton(
+              icon: const Icon(Icons.calendar_view_week),
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const WeeklyScheduleScreen(),
+                ),
               ),
             ),
-          ),
-        ],
-      ),
-      body: RefreshIndicator(
-        // Aşağı çekince sayfayı yeniler
-        onRefresh: _refreshData,
-        child: SingleChildScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          child: Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _buildHeaderCard(),
-                const SizedBox(height: 25),
-                const Text(
-                  "Kritik Devamsızlıklar",
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 10),
-                _buildCriticalList(),
-                const SizedBox(height: 10),
-                _buildTodaysSchedule(),
-                const SizedBox(height: 25),
-                _buildTaskSummaryCard(),
-              ],
+          ],
+        ),
+        body: RefreshIndicator(
+          // Aşağı çekince sayfayı yeniler
+          onRefresh: _refreshData,
+          child: SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            child: Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _buildHeaderCard(),
+                  const SizedBox(height: 25),
+                  const Text(
+                    "Kritik Devamsızlıklar",
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 10),
+                  _buildCriticalList(),
+                  const SizedBox(height: 10),
+                  _buildTodaysSchedule(),
+                  const SizedBox(height: 25),
+                  _buildTaskSummaryCard(),
+                ],
+              ),
             ),
           ),
         ),
