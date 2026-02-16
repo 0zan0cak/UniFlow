@@ -6,6 +6,7 @@ class TaskItem {
   bool isCompleted;
   double? score;
   String? notes;
+  String? deadline;
 
   TaskItem({
     this.id,
@@ -15,6 +16,7 @@ class TaskItem {
     this.isCompleted = false,
     this.score,
     this.notes,
+    this.deadline,
   });
 
   Map<String, dynamic> toMap() {
@@ -26,6 +28,7 @@ class TaskItem {
       'is_completed': isCompleted ? 1 : 0,
       'score': score,
       'notes': notes,
+      'deadline': deadline,
     };
   }
 
@@ -38,6 +41,7 @@ class TaskItem {
       isCompleted: map['is_completed'] == 1,
       score: map['score'],
       notes: map['notes'],
+      deadline: map['deadline'],
     );
   }
 }

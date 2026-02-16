@@ -83,6 +83,7 @@ class DBHelper {
             is_completed INTEGER DEFAULT 0,
             score REAL,
             notes TEXT,
+            deadline TEXT,
             FOREIGN KEY (group_id) REFERENCES task_groups (id) ON DELETE CASCADE
           )
         ''');

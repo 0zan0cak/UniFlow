@@ -145,18 +145,18 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   Widget _buildTaskSummaryCard() {
     return Card(
-      elevation: 4,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+      margin: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
       child: ListTile(
-        leading: const Icon(Icons.pending_actions, color: Colors.orange),
-        title: const Text("Bekleyen Görevler"),
-        subtitle: const Text("Tüm derslerdeki quiz ve ödevlerini gör"),
-        trailing: const Icon(Icons.chevron_right),
+        leading: const Icon(Icons.notification_important, color: Colors.orange),
+        title: const Text("Bekleyen Görevleri Gör"),
+        subtitle: const Text("Teslim tarihi yaklaşan quiz ve ödevler"),
+        trailing: const Icon(Icons.arrow_forward_ios, size: 16),
         onTap: () {
-          // Burası seni Placeholder olan Etkinlik Sayfasına (EventsScreen) atacak
           Navigator.push(
             context,
-            MaterialPageRoute(builder: (context) => const EventsScreen()),
+            MaterialPageRoute(
+              builder: (context) => const EventsScreen(onlyPending: true),
+            ),
           );
         },
       ),
@@ -219,28 +219,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ),
           );
         },
-      ),
-    );
-  }
-
-  // Yardımcı Kart Widget'ı
-  Widget _buildQuickActionCard(
-    String title,
-    String subtitle,
-    IconData icon,
-    Color color,
-  ) {
-    return Card(
-      elevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
-      child: ListTile(
-        leading: CircleAvatar(
-          backgroundColor: color.withOpacity(0.2),
-          child: Icon(icon, color: color),
-        ),
-        title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
-        subtitle: Text(subtitle),
-        trailing: const Icon(Icons.arrow_forward_ios, size: 16),
       ),
     );
   }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../models/course.dart';
 import '../models/schedule_item.dart';
 import '../services/db_helper.dart';
+import '../services/notification_service.dart';
 import '../widgets/grade_input_section.dart';
 import '../widgets/gpa_calculator_card.dart';
 import '../widgets/schedule_section.dart';
@@ -232,52 +233,103 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
   void _showEditTaskDialog(TaskItem item) {
     final scoreCtrl = TextEditingController(text: item.score?.toString() ?? "");
     final notesCtrl = TextEditingController(text: item.notes ?? "");
+    DateTime? selectedDate = item.deadline != null
+        ? DateTime.tryParse(item.deadline!)
+        : null;
 
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text("${item.title} Düzenle"),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: scoreCtrl,
-              decoration: const InputDecoration(
-                labelText: "Aldığın Not (0-100)",
-                prefixIcon: Icon(Icons.grade),
-              ),
-              keyboardType: TextInputType.number,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: Text("${item.title} Düzenle"),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                  controller: scoreCtrl,
+                  decoration: const InputDecoration(
+                    labelText: "Aldığın Not",
+                    prefixIcon: Icon(Icons.grade),
+                  ),
+                  keyboardType: TextInputType.number,
+                ),
+                const SizedBox(height: 15),
+                // TARİH SEÇİCİ BUTON
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(
+                    Icons.calendar_month,
+                    color: Colors.indigo,
+                  ),
+                  title: Text(
+                    selectedDate == null
+                        ? "Teslim Tarihi Seç"
+                        : "Tarih: ${selectedDate.toString().substring(0, 16)}",
+                  ),
+                  onTap: () async {
+                    DateTime? date = await showDatePicker(
+                      context: context,
+                      initialDate: selectedDate ?? DateTime.now(),
+                      firstDate: DateTime.now(),
+                      lastDate: DateTime(2027),
+                    );
+                    if (date != null) {
+                      TimeOfDay? time = await showTimePicker(
+                        context: context,
+                        initialTime: TimeOfDay.now(),
+                      );
+                      if (time != null) {
+                        setDialogState(() {
+                          selectedDate = DateTime(
+                            date.year,
+                            date.month,
+                            date.day,
+                            time.hour,
+                            time.minute,
+                          );
+                        });
+                      }
+                    }
+                  },
+                ),
+                TextField(
+                  controller: notesCtrl,
+                  decoration: const InputDecoration(
+                    labelText: "Açıklama/Etkinlik Detayı",
+                  ),
+                  maxLines: 2,
+                ),
+              ],
             ),
-            const SizedBox(height: 10),
-            TextField(
-              controller: notesCtrl,
-              decoration: const InputDecoration(
-                labelText: "Notlar/Detaylar",
-                prefixIcon: Icon(Icons.note_add),
-              ),
-              maxLines: 3,
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text("İptal"),
+            ),
+            ElevatedButton(
+              onPressed: () async {
+                item.deadline = selectedDate?.toString();
+                await _dbHelper.updateTaskItem(item); // Önce veriyi kaydet
+
+                if (selectedDate != null) {
+                  // Bildirim servisini çağır
+                  await NotificationService().scheduleNotification(
+                    id: item.id!,
+                    title: "Yaklaşan Görev: ${widget.course.name}",
+                    body: "${item.title} için son 3 saat!",
+                    scheduledDate: selectedDate!, // Kullanıcının seçtiği saat
+                  );
+                }
+
+                _loadTaskData();
+                Navigator.pop(context);
+              },
+              child: const Text("Kaydet"),
             ),
           ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text("İptal"),
-          ),
-          ElevatedButton(
-            onPressed: () async {
-              item.score = double.tryParse(scoreCtrl.text);
-              item.notes = notesCtrl.text;
-
-              // Veritabanında güncelle
-              await _dbHelper.updateTaskItem(item);
-
-              _loadTaskData(); // UI'ı tazele
-              Navigator.pop(context);
-            },
-            child: const Text("Güncelle"),
-          ),
-        ],
       ),
     );
   }
