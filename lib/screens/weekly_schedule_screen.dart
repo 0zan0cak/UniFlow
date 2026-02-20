@@ -45,7 +45,12 @@ class _DayScheduleList extends StatelessWidget {
       future: dbHelper.getScheduleForDay(dayIndex),
       builder: (context, snapshot) {
         if (!snapshot.hasData || snapshot.data!.isEmpty) {
-          return const Center(child: Text("Bu gün dersin yok."));
+          return Center(
+            child: Text(
+              "Bu gün dersin yok.",
+              style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
+            ),
+          );
         }
         return ListView(
           padding: const EdgeInsets.all(16),

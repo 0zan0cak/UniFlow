@@ -83,7 +83,10 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text("Yeni Takip Grubu"),
+        title: Text(
+          "Yeni Takip Grubu",
+          style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
+        ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -165,19 +168,62 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          title: const Text("Ders Saati Seç"),
+          title: Text(
+            "Ders Saati Seç",
+            style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
+          ),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               DropdownButton<int>(
                 value: selectedDay,
                 isExpanded: true,
-                items: const [
-                  DropdownMenuItem(value: 1, child: Text("Pazartesi")),
-                  DropdownMenuItem(value: 2, child: Text("Salı")),
-                  DropdownMenuItem(value: 3, child: Text("Çarşamba")),
-                  DropdownMenuItem(value: 4, child: Text("Perşembe")),
-                  DropdownMenuItem(value: 5, child: Text("Cuma")),
+                items: [
+                  DropdownMenuItem(
+                    value: 1,
+                    child: Text(
+                      "Pazartesi",
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurface,
+                      ),
+                    ),
+                  ),
+                  DropdownMenuItem(
+                    value: 2,
+                    child: Text(
+                      "Salı",
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurface,
+                      ),
+                    ),
+                  ),
+                  DropdownMenuItem(
+                    value: 3,
+                    child: Text(
+                      "Çarşamba",
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurface,
+                      ),
+                    ),
+                  ),
+                  DropdownMenuItem(
+                    value: 4,
+                    child: Text(
+                      "Perşembe",
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurface,
+                      ),
+                    ),
+                  ),
+                  DropdownMenuItem(
+                    value: 5,
+                    child: Text(
+                      "Cuma",
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurface,
+                      ),
+                    ),
+                  ),
                 ],
                 onChanged: (val) => setDialogState(() => selectedDay = val!),
               ),
@@ -310,6 +356,9 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
             ),
             ElevatedButton(
               onPressed: () async {
+                item.notes = notesCtrl.text;
+                item.score = double.tryParse(scoreCtrl.text) ?? 0;
+
                 item.deadline = selectedDate?.toString();
                 await _dbHelper.updateTaskItem(item); // Önce veriyi kaydet
 

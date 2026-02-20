@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
-import 'screens/dashboard_screen.dart';
-import 'screens/academic_screen.dart';
-import 'screens/events_screen.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:uniflow/screens/main_layout.dart';
 import 'services/notification_service.dart';
 
 void main() async {
@@ -18,10 +17,25 @@ class UniFlowApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'UniFlow',
+
+      //---- LIGHT MODE ----
       theme: ThemeData(
         useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.indigo),
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: Colors.indigo,
+          brightness: Brightness.light,
+        ),
+        textTheme: GoogleFonts.outfitTextTheme(),
+
+        appBarTheme: const AppBarTheme(
+          centerTitle: true,
+          elevation: 0,
+          backgroundColor: Colors.transparent,
+          foregroundColor: Colors.black87,
+        ),
       ),
+
+      //-------- DARK MODE ------------
       darkTheme: ThemeData(
         useMaterial3: true,
         brightness: Brightness.dark,
@@ -31,52 +45,17 @@ class UniFlowApp extends StatelessWidget {
         ),
         scaffoldBackgroundColor: const Color(0xFF121212),
         cardTheme: const CardThemeData(color: Color(0xFF1E1E1E)),
+        textTheme: GoogleFonts.outfitTextTheme(Theme.of(context).textTheme),
+
+        appBarTheme: const AppBarTheme(
+          centerTitle: true,
+          elevation: 0,
+          backgroundColor: Colors.transparent,
+          foregroundColor: Colors.white,
+        ),
       ),
       themeMode: ThemeMode.system,
-      home: const MainNavigationShell(),
-    );
-  }
-}
-
-class MainNavigationShell extends StatefulWidget {
-  const MainNavigationShell({super.key});
-
-  @override
-  State<MainNavigationShell> createState() => _MainNavigationShellState();
-}
-
-class _MainNavigationShellState extends State<MainNavigationShell> {
-  int _selectedIndex = 0;
-
-  final List<Widget> _pages = [
-    const DashboardScreen(),
-    const AcademicScreen(),
-    const EventsScreen(),
-  ];
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: AnimatedSwitcher(
-        duration: const Duration(milliseconds: 300),
-        child: _pages[_selectedIndex],
-      ),
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _selectedIndex,
-        onTap: (index) {
-          setState(() {
-            _selectedIndex = index;
-          });
-        },
-        items: const [
-          BottomNavigationBarItem(icon: Icon(Icons.dashboard), label: 'Özet'),
-          BottomNavigationBarItem(icon: Icon(Icons.school), label: 'Akademik'),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.event),
-            label: 'Etkinlikler',
-          ),
-        ],
-      ),
+      home: const MainLayout(),
     );
   }
 }

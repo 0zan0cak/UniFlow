@@ -64,6 +64,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   DateTime? currentBackPressTime;
   @override
   Widget build(BuildContext context) {
+    bool isDark = Theme.of(context).brightness == Brightness.dark;
     return PopScope(
       canPop: false,
       onPopInvoked: (didPop) async {
@@ -113,9 +114,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 children: [
                   _buildHeaderCard(),
                   const SizedBox(height: 25),
-                  const Text(
+                  Text(
                     "Kritik Devamsızlıklar",
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: isDark ? Colors.white : Colors.black,
+                    ),
                   ),
                   const SizedBox(height: 10),
                   _buildCriticalList(),
@@ -212,7 +217,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             margin: const EdgeInsets.only(right: 15),
             padding: const EdgeInsets.all(15),
             decoration: BoxDecoration(
-              color: Colors.red.shade50,
+              color: const Color.fromARGB(255, 74, 26, 33),
               borderRadius: BorderRadius.circular(15),
               border: Border.all(color: Colors.red.shade200),
             ),
@@ -223,7 +228,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 Text(
                   course.name,
                   maxLines: 2,
-                  style: const TextStyle(fontWeight: FontWeight.bold),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: Colors.amber,
+                  ),
                   overflow: TextOverflow.ellipsis,
                 ),
                 Column(
@@ -232,12 +240,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     Text(
                       "${course.currentAttendance}/${course.attendanceLimit}",
                       style: const TextStyle(
-                        color: Colors.red,
+                        color: Color.fromARGB(255, 255, 255, 255),
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-                    const Text("Hakkın kaldı!", style: TextStyle(fontSize: 12)),
+                    const Text(
+                      "Hakkın kaldı!",
+                      style: TextStyle(fontSize: 12, color: Colors.amber),
+                    ),
                   ],
                 ),
               ],

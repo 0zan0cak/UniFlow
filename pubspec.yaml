@@ -38,6 +38,7 @@ dependencies:
   path: ^1.9.1
   flutter_local_notifications: ^20.1.0
   timezone: ^0.10.1
+  google_fonts: ^8.0.2
 
 dev_dependencies:
   flutter_test:

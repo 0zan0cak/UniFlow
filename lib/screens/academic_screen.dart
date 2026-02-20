@@ -27,6 +27,59 @@ class _AcademicScreenState extends State<AcademicScreen> {
     });
   }
 
+  // YENİ EKLENEN: Saat seçme pop-up'ı (Dialog)
+  Future<int> _showAbsenceDialog(BuildContext context) async {
+    int selectedHours = 2; // Varsayılan 2 saat
+
+    return await showDialog<int>(
+          context: context,
+          builder: (context) {
+            return StatefulBuilder(
+              builder: (context, setDialogState) {
+                return AlertDialog(
+                  title: const Text("Devamsızlık Ekle"),
+                  content: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Text("Bugün bu dersten kaç saat yok yazıldın?"),
+                      const SizedBox(height: 20),
+                      SegmentedButton<int>(
+                        segments: const [
+                          ButtonSegment<int>(value: 1, label: Text('1 Saat')),
+                          ButtonSegment<int>(value: 2, label: Text('2 Saat')),
+                          ButtonSegment<int>(value: 3, label: Text('3 Saat')),
+                        ],
+                        selected: {selectedHours},
+                        onSelectionChanged: (Set<int> newSelection) {
+                          setDialogState(() {
+                            selectedHours = newSelection.first;
+                          });
+                        },
+                      ),
+                    ],
+                  ),
+                  actions: [
+                    TextButton(
+                      onPressed: () =>
+                          Navigator.pop(context, 0), // İptal ise 0 dön
+                      child: const Text("İptal"),
+                    ),
+                    FilledButton(
+                      onPressed: () => Navigator.pop(
+                        context,
+                        selectedHours,
+                      ), // Kaydet ise seçilen saati dön
+                      child: const Text("Kaydet"),
+                    ),
+                  ],
+                );
+              },
+            );
+          },
+        ) ??
+        0; // Boşluğa basıp kapatırsa 0 dönsün
+  }
+
   void _showAddCourseDialog() {
     final nameController = TextEditingController();
     final limitController = TextEditingController();
@@ -54,9 +107,7 @@ class _AcademicScreenState extends State<AcademicScreen> {
       0xFFFF5722,
     ];
 
-    int selectedColor =
-        colorPalette[(_courses.length) %
-            colorPalette.length]; // Varsayılan renk
+    int selectedColor = colorPalette[(_courses.length) % colorPalette.length];
 
     showDialog(
       context: context,
@@ -64,7 +115,12 @@ class _AcademicScreenState extends State<AcademicScreen> {
         return StatefulBuilder(
           builder: (context, setDialogState) {
             return AlertDialog(
-              title: const Text("Yeni Ders Ekle"),
+              title: Text(
+                "Yeni Ders Ekle",
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurface,
+                ),
+              ),
               content: SingleChildScrollView(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -76,14 +132,18 @@ class _AcademicScreenState extends State<AcademicScreen> {
                     TextField(
                       controller: limitController,
                       decoration: const InputDecoration(
-                        labelText: "Devamsızlık Limiti",
+                        labelText:
+                            "Devamsızlık Limiti (Saat)", // Saat olduğunu belirttik
                       ),
                       keyboardType: TextInputType.number,
                     ),
                     const Divider(height: 30),
-                    const Text(
+                    Text(
                       "Not Ağırlıkları (%)",
-                      style: TextStyle(fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: Theme.of(context).colorScheme.onSurface,
+                      ),
                     ),
                     Row(
                       children: [
@@ -132,23 +192,23 @@ class _AcademicScreenState extends State<AcademicScreen> {
                       ],
                     ),
                     const SizedBox(height: 20),
-                    const Text(
+                    Text(
                       "Ders Rengi Seç:",
-                    ), // Artık Column içinde, hata vermez
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurface,
+                      ),
+                    ),
                     const SizedBox(height: 10),
                     Wrap(
-                      spacing: 8, // Yatay boşluk
-                      runSpacing: 8, // Dikey boşluk
+                      spacing: 8,
+                      runSpacing: 8,
                       children: colorPalette.map((colorValue) {
                         return GestureDetector(
-                          onTap: () {
-                            setDialogState(() {
-                              selectedColor = colorValue;
-                            });
-                          },
+                          onTap: () =>
+                              setDialogState(() => selectedColor = colorValue),
                           child: CircleAvatar(
                             backgroundColor: Color(colorValue),
-                            radius: 18, // Biraz daha büyük ve dokunması kolay
+                            radius: 18,
                             child: selectedColor == colorValue
                                 ? const Icon(
                                     Icons.check,
@@ -175,7 +235,7 @@ class _AcademicScreenState extends State<AcademicScreen> {
                       final newCourse = Course(
                         name: nameController.text,
                         attendanceLimit: int.parse(limitController.text),
-                        colorValue: selectedColor, // Seçilen rengi gönderiyoruz
+                        colorValue: selectedColor,
                         midtermWeight:
                             double.parse(vizeWeightController.text) / 100,
                         finalWeight:
@@ -236,8 +296,8 @@ class _AcademicScreenState extends State<AcademicScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          "Devamsızlık: ${course.currentAttendance} / ${course.attendanceLimit}",
-                        ),
+                          "Devamsızlık: ${course.currentAttendance} Saat / ${course.attendanceLimit} Saat",
+                        ), // Artık saat yazıyor
                         const SizedBox(height: 5),
                         LinearProgressIndicator(
                           value: progress.clamp(0.0, 1.0),
@@ -256,7 +316,7 @@ class _AcademicScreenState extends State<AcademicScreen> {
                         color: Colors.indigo,
                       ),
                       onPressed: () async {
-                        // 1. Takvimi açıyoruz
+                        // 1. Önce Takvimi açıyoruz
                         DateTime? pickedDate = await showDatePicker(
                           context: context,
                           initialDate: DateTime.now(),
@@ -266,20 +326,29 @@ class _AcademicScreenState extends State<AcademicScreen> {
                         );
 
                         if (pickedDate != null) {
-                          String formattedDate = pickedDate.toString().split(
-                            ' ',
-                          )[0];
+                          // 2. Takvimden sonra SAAT sorusunu soruyoruz
+                          int missedHours = await _showAbsenceDialog(context);
 
-                          setState(() {
-                            course.currentAttendance++;
-                          });
+                          // 3. Eğer iptale basmadıysa verileri güncelliyoruz
+                          if (missedHours > 0) {
+                            String formattedDate = pickedDate.toString().split(
+                              ' ',
+                            )[0];
 
-                          await _dbHelper.updateCourse(course);
-                          // Seçilen tarihi gönderiyoruz
-                          await _dbHelper.addAttendanceLog(
-                            course.id!,
-                            customDate: formattedDate,
-                          );
+                            setState(() {
+                              // Artık +1 değil, kullanıcının seçtiği SAAT kadar ekliyoruz
+                              course.currentAttendance += missedHours;
+                            });
+
+                            await _dbHelper.updateCourse(course);
+
+                            // Loga ekleme (Şimdilik mevcut logu çağırıyoruz)
+                            await _dbHelper.addAttendanceLog(
+                              course.id!,
+                              missedHours,
+                              customDate: formattedDate,
+                            );
+                          }
                         }
                       },
                     ),
@@ -290,9 +359,7 @@ class _AcademicScreenState extends State<AcademicScreen> {
                           builder: (context) =>
                               CourseDetailScreen(course: course),
                         ),
-                      ).then(
-                        (_) => _loadCourses(),
-                      ); // Geri dönünce listeyi tazele
+                      ).then((_) => _loadCourses());
                     },
                   ),
                 );

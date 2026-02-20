@@ -60,6 +60,7 @@ class DBHelper {
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             course_id INTEGER,
             absent_date TEXT,
+            duration INTEGER,
             FOREIGN KEY (course_id) REFERENCES courses (id) ON DELETE CASCADE
           )
         ''');
@@ -109,7 +110,11 @@ class DBHelper {
   }
 
   // Tarihçeli devamsızlık ekleme
-  Future<void> addAttendanceLog(int courseId, {String? customDate}) async {
+  Future<void> addAttendanceLog(
+    int courseId,
+    int duration, {
+    String? customDate,
+  }) async {
     var dbClient = await db;
     String finalDate =
         customDate ??
@@ -117,6 +122,7 @@ class DBHelper {
     await dbClient.insert('attendance_logs', {
       'course_id': courseId,
       'absent_date': finalDate,
+      'duration': duration,
     });
   }
 

@@ -55,7 +55,7 @@ class EventsScreen extends StatelessWidget {
               title: Text(task['title']),
               // BUG FİX: Score ve Deadline burada gösteriliyor
               subtitle: Text(
-                "${task['deadline'] ?? 'Tarih yok'} | Not: ${task['score'] ?? '-'}\n${task['notes'] ?? ''}",
+                "${(task['deadline'] != null && task['deadline'].toString().length >= 16) ? task['deadline'].toString().substring(0, 16) : (task['deadline'] ?? 'Tarih yok')} | Not: ${task['score'] ?? '-'}\n${task['notes'] ?? ''}",
               ),
               trailing: Icon(
                 task['is_completed'] == 1

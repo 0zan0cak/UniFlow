@@ -23,7 +23,12 @@ class ScheduleSection extends StatelessWidget {
         if (!snapshot.hasData || snapshot.data!.isEmpty) {
           return Column(
             children: [
-              const Text("Program yok."),
+              Text(
+                "Program yok.",
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurface,
+                ),
+              ),
               ElevatedButton(onPressed: onAdd, child: const Text("Saat Ekle")),
             ],
           );
@@ -43,6 +48,9 @@ class ScheduleSection extends StatelessWidget {
                   leading: const Icon(Icons.access_time, color: Colors.indigo),
                   title: Text(
                     "${_getDayName(item.dayIndex)}: ${item.startTime} - ${item.endTime}",
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.onSurface,
+                    ),
                   ),
                   trailing: IconButton(
                     icon: const Icon(Icons.delete, color: Colors.red),
