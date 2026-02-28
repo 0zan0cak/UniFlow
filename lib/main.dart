@@ -25,7 +25,6 @@ class UniFlowApp extends StatelessWidget {
           seedColor: Colors.indigo,
           brightness: Brightness.light,
         ),
-        textTheme: GoogleFonts.outfitTextTheme(),
 
         appBarTheme: const AppBarTheme(
           centerTitle: true,
@@ -33,6 +32,20 @@ class UniFlowApp extends StatelessWidget {
           backgroundColor: Colors.transparent,
           foregroundColor: Colors.black87,
         ),
+        inputDecorationTheme: InputDecorationTheme(
+          filled: false,
+          fillColor: Colors.grey[100],
+          labelStyle: TextStyle(color: Colors.black87),
+          hintStyle: TextStyle(color: Colors.black38),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: BorderSide.none,
+          ),
+        ),
+
+        textTheme: GoogleFonts.outfitTextTheme(
+          ThemeData.light().textTheme,
+        ).copyWith(bodyLarge: TextStyle(color: Colors.black87)),
       ),
 
       //-------- DARK MODE ------------
@@ -45,7 +58,6 @@ class UniFlowApp extends StatelessWidget {
         ),
         scaffoldBackgroundColor: const Color(0xFF121212),
         cardTheme: const CardThemeData(color: Color(0xFF1E1E1E)),
-        textTheme: GoogleFonts.outfitTextTheme(Theme.of(context).textTheme),
 
         appBarTheme: const AppBarTheme(
           centerTitle: true,
@@ -53,6 +65,20 @@ class UniFlowApp extends StatelessWidget {
           backgroundColor: Colors.transparent,
           foregroundColor: Colors.white,
         ),
+        inputDecorationTheme: InputDecorationTheme(
+          filled: false,
+          fillColor: Colors.white10,
+          labelStyle: TextStyle(color: Colors.white70),
+          hintStyle: TextStyle(color: Colors.white38),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: BorderSide.none,
+          ),
+        ),
+
+        textTheme: GoogleFonts.outfitTextTheme(
+          ThemeData.dark().textTheme,
+        ).copyWith(bodyLarge: TextStyle(color: Colors.white)),
       ),
       themeMode: ThemeMode.system,
       home: const MainLayout(),

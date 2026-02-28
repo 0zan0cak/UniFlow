@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:uniflow/screens/academic_screen.dart';
 import 'package:uniflow/screens/dashboard_screen.dart';
 import 'package:uniflow/screens/events_screen.dart';
+import 'package:uniflow/screens/weekly_schedule_screen.dart';
 
 class MainLayout extends StatefulWidget {
   const MainLayout({super.key});
@@ -20,7 +21,8 @@ class _MainLayoutState extends State<MainLayout> {
     const DashboardScreen(),
     const AcademicScreen(),
     const EventsScreen(),
-    const Center(child: Text("Projeler/cüzdan gelecek")),
+    //const Center(child: Text("Projeler/cüzdan gelecek")),
+    const WeeklyScheduleScreen(),
   ];
 
   @override
@@ -77,9 +79,9 @@ class _MainLayoutState extends State<MainLayout> {
               label: 'Etkinlikler',
             ),
             NavigationDestination(
-              icon: Icon(Icons.more_horiz_outlined),
-              selectedIcon: Icon(Icons.more_horiz_rounded),
-              label: 'Diğer',
+              icon: Icon(Icons.calendar_view_week_outlined),
+              selectedIcon: Icon(Icons.calendar_view_week_rounded),
+              label: 'Program',
             ),
           ],
         ),

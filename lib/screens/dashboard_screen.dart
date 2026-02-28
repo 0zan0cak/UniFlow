@@ -61,17 +61,97 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return grouped;
   }
 
+  Widget _buildGreetingCard(BuildContext context) {
+    // 1. Saate göre selamlama mantığı
+    final hour = DateTime.now().hour;
+    String greeting = "İyi Geceler 🦉";
+    if (hour >= 6 && hour < 12)
+      greeting = "Günaydın ☀️";
+    else if (hour >= 12 && hour < 18)
+      greeting = "İyi Günler 🌤️";
+    else if (hour >= 18 && hour < 24)
+      greeting = "İyi Akşamlar 🌙";
+
+    // 2. Ekstra paket kurmadan Türkçe tarih formatı
+    final now = DateTime.now();
+    final months = [
+      "Oca",
+      "Şub",
+      "Mar",
+      "Nis",
+      "May",
+      "Haz",
+      "Tem",
+      "Ağu",
+      "Eyl",
+      "Eki",
+      "Kas",
+      "Ara",
+    ];
+    final days = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"];
+    String dateText =
+        "${now.day} ${months[now.month - 1]} ${days[now.weekday - 1]}";
+
+    // 3. Tema kontrolü
+    bool isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.only(top: 60, left: 24, right: 24, bottom: 30),
+      decoration: BoxDecoration(
+        color: isDark
+            ? const Color(0xFF1E1E1E)
+            : Theme.of(context).colorScheme.primary.withOpacity(0.08),
+        borderRadius: const BorderRadius.only(
+          bottomLeft: Radius.circular(35),
+          bottomRight: Radius.circular(35),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            dateText,
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 1.2,
+              color: isDark ? Colors.grey[400] : Colors.indigo[300],
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            "$greeting, Şampiyon!", // İsmini veritabanından
+            style: TextStyle(
+              fontSize: 28,
+              fontWeight: FontWeight.bold,
+              color: Theme.of(context).colorScheme.onSurface,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            "GTU'da harika bir gün seni bekliyor. Odaklanmaya hazır mısın?",
+            style: TextStyle(
+              fontSize: 15,
+              color: isDark ? Colors.grey[400] : Colors.grey[700],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   DateTime? currentBackPressTime;
   @override
   Widget build(BuildContext context) {
     bool isDark = Theme.of(context).brightness == Brightness.dark;
+
     return PopScope(
       canPop: false,
       onPopInvoked: (didPop) async {
         if (didPop) return;
 
         final now = DateTime.now();
-        // Eğer son 2 saniyede basılmadıysa uyarı ver
         if (currentBackPressTime == null ||
             now.difference(currentBackPressTime!) >
                 const Duration(seconds: 2)) {
@@ -83,92 +163,57 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ),
           );
         } else {
-          // 2 saniye içinde tekrar basıldıysa uygulamayı kapat
           SystemNavigator.pop();
         }
       },
       child: Scaffold(
-        appBar: AppBar(
-          title: const Text("UniFlow Dashboard"),
-          actions: [
-            IconButton(
-              icon: const Icon(Icons.calendar_view_week),
-              onPressed: () => Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => const WeeklyScheduleScreen(),
-                ),
-              ),
-            ),
-          ],
-        ),
         body: RefreshIndicator(
-          // Aşağı çekince sayfayı yeniler
           onRefresh: _refreshData,
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
-            child: Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _buildHeaderCard(),
-                  const SizedBox(height: 25),
-                  Text(
-                    "Kritik Devamsızlıklar",
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: isDark ? Colors.white : Colors.black,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  _buildCriticalList(),
-                  const SizedBox(height: 10),
-                  _buildTodaysSchedule(),
-                  const SizedBox(height: 25),
-                  _buildTaskSummaryCard(),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildGreetingCard(context),
+                Padding(
+                  padding: const EdgeInsets.all(16.0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        "Kritik Devamsızlıklar",
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: isDark ? Colors.white : Colors.black,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      _buildCriticalList(),
 
-  // Üstteki Hoşgeldin/Genel Durum Kartı
-  Widget _buildHeaderCard() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [Colors.indigo, Colors.indigo.shade300],
-        ),
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            "Selam!",
-            style: TextStyle(color: Colors.white, fontSize: 16),
-          ),
-          const Text(
-            "Bugün verimli bir gün mü?",
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
+                      const SizedBox(height: 25),
+
+                      // Program listesinin üstüne bir başlık ekledim, daha şık durur
+                      Text(
+                        "Bugünün Programı",
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: isDark ? Colors.white : Colors.black,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      _buildTodaysSchedule(),
+
+                      const SizedBox(height: 25),
+                      _buildTaskSummaryCard(),
+                    ],
+                  ),
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: 15),
-          Text(
-            "Takip edilen ders sayısı: $_totalCourses",
-            style: const TextStyle(color: Colors.white70),
-          ),
-        ],
+        ),
       ),
     );
   }
