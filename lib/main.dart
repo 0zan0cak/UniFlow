@@ -5,7 +5,13 @@ import 'services/notification_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await NotificationService().init();
+  try {
+    await NotificationService().init();
+    print("Bildirim servisi başarıyla kuruldu.");
+  } catch (e) {
+    // İkon bozuk olsa bile artık uygulama açılacak!
+    print("BİLDİRİM HATASI (Uygulama yine de açılıyor): $e");
+  }
   runApp(const UniFlowApp());
 }
 

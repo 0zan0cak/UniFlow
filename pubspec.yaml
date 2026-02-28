@@ -94,10 +94,12 @@ flutter:
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
 flutter_launcher_icons:
-  android: "launcher_icon"
+  android: "ic_launcher"
   image_path: "assets/icon.png"
   min_sdk_android: 21
   ios: true
+  adaptive_icon_background: "#FFFFFF"
+  adaptive_icon_foreground: "assets/icon.png"
 
 flutter_native_splash:
   color: "#FFFFFF"
