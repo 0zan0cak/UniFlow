@@ -1,48 +1,57 @@
-# 🚀 UniFlow - GTU Öğrenci Asistanı
+# 🚀 UniFlow — Student Academic & Attendance Assistant
 
-**UniFlow**, Gebze Teknik Üniversitesi (GTU) öğrencileri için geliştirilmiş, akademik süreci ve kampüs hayatını kolaylaştırmayı hedefleyen modern bir mobil asistandır. Flutter ile geliştirilen uygulama, Material 3 tasarım dilini ve kullanıcı dostu bir arayüzü temel alır.
+![Flutter](https://img.shields.io/badge/Flutter-02569B?style=for-the-badge&logo=flutter&logoColor=white)
+![Dart](https://img.shields.io/badge/Dart-0175C2?style=for-the-badge&logo=dart&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-07405E?style=for-the-badge&logo=sqlite&logoColor=white)
 
-## ✨ Öne Çıkan Özellikler
+**UniFlow** is a cross-platform mobile academic assistant built with **Flutter** and **Dart** for Gebze Technical University (GTU) students. Designed around Material 3 and offline-first local persistence, it streamlines weighted attendance tracking, grade calculation, and deadline reminders.
 
-- **Akıllı Özet (Dashboard):** Günün saatine göre değişen dinamik karşılama mesajları ve günlük ders programı özeti.
-- **Ağırlıklı Devamsızlık Takibi:** Derslerin saatlik bloklarına göre (1, 2 veya 3 saat) hassas devamsızlık hesaplama sistemi.
-- **Akademik Yönetim:** Ders ekleme, vize/final/quiz ağırlıklarını belirleme ve geçme notu hesaplama.
-- **Etkinlik ve Görev Takibi:** Quiz, ödev ve sınav tarihlerini takip etme, teslim tarihi yaklaşanlar için bildirim alma.
-- **Haftalık Ders Programı:** Tüm haftanın ders çizelgesini tek bir ekranda görüntüleme.
-- **Modern Tasarım:** Karanlık (Dark) ve Aydınlık (Light) mod desteği, Google Fonts (Outfit) entegrasyonu.
-- **Veri Güvenliği:** Tüm veriler cihaz yerelinde SQLite (sqflite) veritabanında saklanır; internet gerektirmez.
+> **Companion Service:** See [UniFlow-Backend](https://github.com/0zan0cak/UniFlow-Backend) for the standalone zero-dependency Java REST API built alongside this project.
 
-## 🛠️ Kullanılan Teknolojiler
+## ✨ Key Features
 
-- **Framework:** Flutter
-- **Dil:** Dart
-- **Veritabanı:** SQLite (sqflite)
-- **Tasarım:** Material 3, Google Fonts (Outfit)
-- **Gereksinimler:** Android 5.0+ (Min SDK 21)
+- **Smart Dashboard:** Time-aware greeting header and a daily overview of scheduled classes and upcoming deadlines.
+- **Weighted Attendance Tracking:** Accurate absence accounting across variable-length lecture blocks (1-, 2-, or 3-hour sessions).
+- **Academic & Grade Management:** Manage enrolled courses, configure midterm/final/quiz weights, and compute passing grade requirements.
+- **Task & Exam Reminders:** Track quizzes, assignments, and exams with scheduled local notifications for approaching deadlines.
+- **Weekly Timetable View:** Consolidated weekly class schedule in a single scannable view.
+- **Modern UI & Theming:** Full Material 3 design with Dark/Light theme support and Google Fonts (`Outfit`).
+- **Offline-First Local Storage:** Persists all user data locally via SQLite (`sqflite`)—no continuous internet connection required.
 
-## 🚀 Kurulum
+## 🛠️ Tech Stack
 
-1.  Flutter SDK'nın bilgisayarınızda kurulu olduğundan emin olun.
-2.  Depoyu klonlayın:
-    ```bash
-    git clone [https://github.com/0zan0cak/uniflow.git](https://github.com/0zan0cak/uniflow.git)
-    ```
-3.  Paketleri yükleyin:
-    ```bash
-    flutter pub get
-    ```
-4.  Uygulamayı çalıştırın:
-    ```bash
-    flutter run
-    ```
+- **Framework & Language:** Flutter, Dart
+- **Local Database:** SQLite (`sqflite`)
+- **UI & Typography:** Material 3, Google Fonts (`Outfit`)
+- **Target Platform:** Android 5.0+ (Min SDK 21) & Flutter multi-platform layout
 
-## 📂 Proje Yapısı
+## 📂 Project Structure
 
-- `lib/models/`: Veri modelleri (Course, Task, Schedule).
-- `lib/screens/`: Uygulama ekranları (Dashboard, Academic, Events, vs.).
-- `lib/services/`: Veritabanı (DBHelper) ve bildirim servisleri.
-- `lib/widgets/`: Tekrar kullanılabilir UI bileşenleri.
+```text
+lib/
+├── models/    # Core data models (Course, Task, Schedule)
+├── screens/   # Feature views (Dashboard, Academic, Events, Timetable)
+├── services/  # SQLite persistence (DBHelper) and local notification services
+└── widgets/   # Reusable Material 3 UI components
+```
+
+## 🚀 Getting Started
+
+1. Ensure the [Flutter SDK](https://docs.flutter.dev/get-started/install) is installed and configured (`flutter doctor`).
+2. Clone the repository:
+   ```bash
+   git clone https://github.com/0zan0cak/UniFlow.git
+   cd UniFlow
+   ```
+3. Install dependencies:
+   ```bash
+   flutter pub get
+   ```
+4. Run the app on an emulator or connected device:
+   ```bash
+   flutter run
+   ```
 
 ---
 
-_Geliştirici: [Ozan Ocak]_
+_Developer: Ozan Ocak_
